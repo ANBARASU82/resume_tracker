@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page">
+    <h1>AI Resume Analyzer</h1>
+
+    <form method="POST" enctype="multipart/form-data" class="form">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.resume.label }}
+            {{ form.resume(class="form-control", accept=".pdf,.doc,.docx") }}
+        </div>
+
+        <div class="form-group">
+            {{ form.job_title.label }}
+            {{ form.job_title(class="form-control") }}
+        </div>
+
+        <div class="form-group">
+            {{ form.job_description.label }}
+            {{ form.job_description(class="form-control") }}
+        </div>
+
+        <div class="form-group">
+            {{ form.job_responsibilities.label }}
+            {{ form.job_responsibilities(class="form-control") }}
+        </div>
+
+        <div class="form-group">
+            {{ form.job_experience.label }}
+            {{ form.job_experience(class="form-control") }}
+        </div>
+
+        <div class="form-group">
+            {{ form.job_skills.label }}
+            {{ form.job_skills(class="form-control") }}
+        </div>
+
+        <div class="form-group">
+            {{ form.job_education.label }}
+            {{ form.job_education(class="form-control") }}
+        </div>
+
+        <button type="submit" class="btn">Analyze Resume</button>
+    </form>
+</div>
+
+{% endblock %}

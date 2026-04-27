@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="dashboard">
+
+    <h1>Resume Analysis</h1>
+
+    <!-- 🔥 Score -->
+    <div class="score-circle 
+        {% if scores['total_score'] < 50 %}low
+        {% elif scores['total_score'] < 75 %}medium
+        {% else %}high
+        {% endif %}">
+        {{ scores["total_score"] }}%
+    </div>
+
+    <!-- 📊 Charts -->
+    <div class="charts">
+        <div class="chart-box">
+            <h3>Score Breakdown</h3>
+            <canvas id="barChart"></canvas>
+        </div>
+
+        <div class="chart-box">
+            <h3>Score Distribution</h3>
+            <canvas id="pieChart"></canvas>
+        </div>
+    </div>
+
+    <!-- 📊 Breakdown -->
+    <div class="grid">
+
+        <div class="card">
+            <h3>Skills</h3>
+            <div class="progress">
+                <div class="bar" style="width: {{ scores['skills_score'] }}%"></div>
+            </div>
+            <span>{{ scores["skills_score"] }}%</span>
+        </div>
+
+        <div class="card">
+            <h3>Experience</h3>
+            <div class="progress">
+                <div class="bar" style="width: {{ scores['experience_score'] }}%"></div>
+            </div>
+            <span>{{ scores["experience_score"] }}%</span>
+        </div>
+
+        <div class="card">
+            <h3>Education</h3>
+            <div class="progress">
+                <div class="bar" style="width: {{ scores['education_score'] }}%"></div>
+            </div>
+            <span>{{ scores["education_score"] }}%</span>
+        </div>
+
+        <div class="card">
+            <h3>Keyword Match</h3>
+            <div class="progress">
+                <div class="bar" style="width: {{ scores['entity_score'] }}%"></div>
+            </div>
+            <span>{{ scores["entity_score"] }}%</span>
+        </div>
+
+    </div>
+
+    <!-- 🧠 Feedback -->
+    <div class="feedback">
+        <h2>Improvement Suggestions</h2>
+
+        {% if feedback %}
+            <ul>
+                {% for item in feedback %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Excellent! Your resume is ATS optimized.</p>
+        {% endif %}
+    </div>
+
+    <!-- 🔴 Missing Keywords -->
+    <div class="keywords-box">
+        <h2>Missing Keywords</h2>
+
+        {% if missing_keywords %}
+            <div class="keywords">
+                {% for word in missing_keywords[:20] %}
+                    <span class="keyword">{{ word }}</span>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No missing keywords 🎉</p>
+        {% endif %}
+    </div>
+
+    <!-- 📄 Resume Preview -->
+    <div class="resume-preview">
+        <h2>Resume Analysis (Highlighted)</h2>
+        <div id="resumeText"></div>
+    </div>
+
+    <a href="{{ url_for('main.index') }}" class="btn">Analyze Another</a>
+
+</div>
+
+<!-- 🔥 ALL JS IN ONE PLACE -->
+<script>
+    
+document.addEventListener("DOMContentLoaded", function () {
+
+    // ✅ Safe data from backend
+    const scores = {{ scores | tojson }};
+    const resumeText = {{ resume_text | default('') | tojson }};
+    const missingKeywords = {{ missing_keywords | default([]) | tojson }};
+
+    // 📊 Bar Chart
+    new Chart(document.getElementById("barChart"), {
+        type: 'bar',
+        data: {
+            labels: ["Skills", "Experience", "Education", "Keywords"],
+            datasets: [{
+                label: "Score %",
+                data: [
+                    scores.skills_score,
+                    scores.experience_score,
+                    scores.education_score,
+                    scores.entity_score
+                ]
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+
+    // 🥧 Pie Chart
+    new Chart(document.getElementById("pieChart"), {
+        type: 'pie',
+        data: {
+            labels: ["Skills", "Experience", "Education", "Keywords"],
+            datasets: [{
+                data: [
+                    scores.skills_score,
+                    scores.experience_score,
+                    scores.education_score,
+                    scores.entity_score
+                ]
+            }]
+        }
+    });
+
+    // 🔥 Highlight Resume Text
+    const words = resumeText.split(/\s+/);
+
+    const highlighted = words.map(word => {
+        const cleanWord = word.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+        if (missingKeywords.includes(cleanWord)) {
+            return `<span class="missing">${word}</span>`;
+        } else {
+            return `<span class="present">${word}</span>`;
+        }
+    });
+
+    document.getElementById("resumeText").innerHTML = highlighted.join(" ");
+
+});
+</script>
+
+{% endblock %}
